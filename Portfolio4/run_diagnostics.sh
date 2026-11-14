@@ -4,6 +4,12 @@ set -e
 PY=.venv/bin/python
 cd "$(dirname "$0")"
 
+# controlled learning-rate diagnostic (the first gap check)
+for opt in adamw c-adamw; do
+  $PY experiments/train_fashion_mnist.py --optimizer "$opt" --seed 42 \
+    --lr 3e-4 --out-dir outputs/e1_lr_sweep
+done
+
 # mask-only (alpha = 1) and the paper's Alg-2 rescale, both at batch 32
 for opt in c-adamw-maskonly c-adamw-alg2; do
   $PY experiments/train_fashion_mnist.py --optimizer "$opt" --seed 42 \
