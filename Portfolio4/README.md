@@ -37,6 +37,12 @@ rescale at batch 32, plus AdamW/C-AdamW at batch 128 and 512, all with
 the same hyperparameters. Results go to `outputs/e2_diagnostics/` with
 the figure `fig_e2_diagnostics.png`.
 
+The CIFAR-10 half of the D task runs on a Colab GPU:
+`notebooks/cifar10_d_task.ipynb` (upload to Colab, T4 runtime). It
+clones this repository for the vendored optimizer, trains the small
+ResNet with the same logging format, and is resume-safe across session
+restarts. Its outputs zip back into `outputs/c1_cifar10/`.
+
 ## Layout
 
 - `coptim/` — official C-AdamW from kyleliang919/C-Optim
