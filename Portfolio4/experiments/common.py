@@ -65,6 +65,22 @@ def build_optimizer(name, params, lr, weight_decay, eps=1e-8):
             foreach=False,
             no_deprecation_warning=True,
         )
+    if name == "c-adamw-maskonly":
+        # cautious mask with alpha = 1, no rescale
+        from cautious_variants import CautiousAdamWVariant
+
+        return CautiousAdamWVariant(
+            params, lr=lr, betas=(0.9, 0.999), eps=eps,
+            weight_decay=weight_decay, rescale="none",
+        )
+    if name == "c-adamw-alg2":
+        # paper Algorithm 2 rescale: alpha = d / (nnz(mask) + 1)
+        from cautious_variants import CautiousAdamWVariant
+
+        return CautiousAdamWVariant(
+            params, lr=lr, betas=(0.9, 0.999), eps=eps,
+            weight_decay=weight_decay, rescale="alg2",
+        )
     raise ValueError(f"unknown optimizer: {name}")
 
 

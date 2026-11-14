@@ -36,7 +36,8 @@ def evaluate(model, loader, device):
 
 def main():
     ap = argparse.ArgumentParser(description="E task: AdamW vs C-AdamW on Fashion-MNIST (MLP, chapter 10)")
-    ap.add_argument("--optimizer", required=True, choices=["adamw", "c-adamw"])
+    ap.add_argument("--optimizer", required=True,
+                    choices=["adamw", "c-adamw", "c-adamw-maskonly", "c-adamw-alg2"])
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--epochs", type=int, default=20)
     ap.add_argument("--batch-size", type=int, default=32)

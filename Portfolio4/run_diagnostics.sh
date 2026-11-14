@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Week-2 gap diagnostics for the E task: rescale rules and batch sizes.
+set -e
+PY=.venv/bin/python
+cd "$(dirname "$0")"
+
+# mask-only (alpha = 1) and the paper's Alg-2 rescale, both at batch 32
+for opt in c-adamw-maskonly c-adamw-alg2; do
+  $PY experiments/train_fashion_mnist.py --optimizer "$opt" --seed 42 \
+    --out-dir outputs/e2_diagnostics
+done
+
+# batch-size sweep at lr 1e-3
+for b in 128 512; do
+  for opt in adamw c-adamw; do
+    $PY experiments/train_fashion_mnist.py --optimizer "$opt" --seed 42 \
+      --batch-size "$b" --out-dir "outputs/e2_diagnostics/batch$b"
+  done
+done
+
+$PY experiments/plot_e2.py

@@ -27,13 +27,25 @@ loss curves, test accuracy and the mask diagnostics to
 `outputs/e1_fashion_mnist/`, plus the comparison figure
 `fig_e1_fashion_mnist.png`.
 
+```bash
+./run_diagnostics.sh
+```
+
+runs the week-2 gap diagnostics that explain the E-task result: a
+mask-only variant (alpha = 1, no rescale) and the paper's Algorithm-2
+rescale at batch 32, plus AdamW/C-AdamW at batch 128 and 512, all with
+the same hyperparameters. Results go to `outputs/e2_diagnostics/` with
+the figure `fig_e2_diagnostics.png`.
+
 ## Layout
 
 - `coptim/` — official C-AdamW from kyleliang919/C-Optim
   (commit a506ee3, MIT), vendored unmodified except for the package
   `__init__.py`. We run it with `foreach=False`, which is the classic
   per-parameter loop implementing the paper's Algorithm 2.
-- `experiments/` — training and plotting scripts.
+- `experiments/` — training and plotting scripts. `cautious_variants.py`
+  holds the local mask-rescale variants used by the diagnostics; its
+  mean-rescale mode is bit-identical to the vendored classic loop.
 - `outputs/` — figures and per-run CSV/JSON logs.
 
 All experiments run with seed 42 (multi-seed runs come with the D tasks).

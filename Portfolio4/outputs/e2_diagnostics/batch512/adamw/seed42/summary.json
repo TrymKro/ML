@@ -1,0 +1,26 @@
+{
+  "config": {
+    "optimizer": "adamw",
+    "seed": 42,
+    "epochs": 20,
+    "batch_size": 512,
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "eps": 1e-08,
+    "device": "cpu",
+    "out_dir": "outputs/e2_diagnostics/batch512"
+  },
+  "final_test_acc": 0.8926,
+  "best_test_acc": 0.8931,
+  "final_train_loss": 0.1469512184040021,
+  "mean_active_fraction": 0.6281153389162993,
+  "steps_to_target": {
+    "0.4": 501,
+    "0.35": 560,
+    "0.3": 752,
+    "0.25": 1128,
+    "0.2": 1679
+  },
+  "total_time_s": 97.7,
+  "device": "cpu"
+}
