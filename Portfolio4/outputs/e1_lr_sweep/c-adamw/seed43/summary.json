@@ -1,0 +1,26 @@
+{
+  "config": {
+    "optimizer": "c-adamw",
+    "seed": 43,
+    "epochs": 20,
+    "batch_size": 32,
+    "lr": 0.0003,
+    "weight_decay": 0.01,
+    "eps": 1e-08,
+    "device": "cpu",
+    "out_dir": "outputs/e1_lr_sweep"
+  },
+  "final_test_acc": 0.876,
+  "best_test_acc": 0.8946,
+  "final_train_loss": 0.15007559784150992,
+  "mean_active_fraction": 0.5790267011739995,
+  "steps_to_target": {
+    "0.4": 1615,
+    "0.35": 2335,
+    "0.3": 4945,
+    "0.25": 9768,
+    "0.2": 17104
+  },
+  "total_time_s": 311.7,
+  "device": "cpu"
+}
