@@ -1,0 +1,27 @@
+{
+  "config": {
+    "optimizer": "adamw",
+    "seed": 44,
+    "epochs": 20,
+    "batch_size": 128,
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "eps": 1e-08,
+    "warmup": false,
+    "warmup_steps": 0,
+    "label_noise": 0.0,
+    "out_dir": "/content/drive/MyDrive/c1_cifar10"
+  },
+  "final_test_acc": 0.8904,
+  "best_test_acc": 0.8932,
+  "final_train_loss": 0.1606732704926787,
+  "mean_active_fraction": 0.6346330704632102,
+  "steps_to_target": {
+    "1.0": 801,
+    "0.7": 1394,
+    "0.5": 2242,
+    "0.3": 4367
+  },
+  "total_time_s": 1320.9,
+  "device": "cuda Tesla T4"
+}
