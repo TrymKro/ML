@@ -23,7 +23,8 @@ from common import (
 TARGET_LOSSES = [0.40, 0.35, 0.30, 0.25, 0.20]
 
 
-def evaluate(model, loader, device):
+def evaluate(model, loader, device) -> float:
+    """Top-1 accuracy of the model on a loader."""
     model.eval()
     correct = total = 0
     with torch.no_grad():
@@ -116,6 +117,8 @@ def main():
     }
     with open(os.path.join(run_dir, "summary.json"), "w") as f:
         json.dump(summary, f, indent=2)
+    # the uncertainty task needs the trained weights afterwards
+    torch.save(model.state_dict(), os.path.join(run_dir, "checkpoint.pt"))
     print(json.dumps(summary, indent=2))
 
 
