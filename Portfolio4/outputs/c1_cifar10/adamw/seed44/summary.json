@@ -22,6 +22,6 @@
     "0.5": 2242,
     "0.3": 4367
   },
-  "total_time_s": 1320.9,
+  "total_time_s": 1241.3,
   "device": "cuda Tesla T4"
 }
