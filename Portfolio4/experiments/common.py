@@ -1,22 +1,25 @@
+"""Shared helpers for the Portfolio 4 experiments (models, data, metrics)."""
 import random
 
 import numpy as np
 import torch
 from torch import nn
+from torch.optim import Optimizer
 from torch.utils.data import DataLoader
 from torchvision import datasets, transforms
 
 FASHION_MEAN, FASHION_STD = (0.2860,), (0.3530,)
 
 
-def set_seed(seed):
+def set_seed(seed: int) -> None:
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
 
 
-def load_fashion_mnist(batch_size, root="data", num_workers=2):
+def load_fashion_mnist(batch_size: int, root: str = "data", num_workers: int = 2):
+    """Train and test loaders with the book's normalization (train stats)."""
     tfm = transforms.Compose(
         [
             transforms.ToTensor(),
@@ -48,7 +51,8 @@ class MLP(nn.Module):
         return self.net(x)
 
 
-def build_optimizer(name, params, lr, weight_decay, eps=1e-8):
+def build_optimizer(name: str, params, lr: float, weight_decay: float, eps: float = 1e-8) -> Optimizer:
+    """AdamW or one of the cautious variants, by name used in the run configs."""
     if name == "adamw":
         return torch.optim.AdamW(params, lr=lr, betas=(0.9, 0.999), eps=eps, weight_decay=weight_decay)
     if name == "c-adamw":
@@ -84,7 +88,7 @@ def build_optimizer(name, params, lr, weight_decay, eps=1e-8):
     raise ValueError(f"unknown optimizer: {name}")
 
 
-def active_fraction(optimizer):
+def active_fraction(optimizer) -> float:
     """Share of coordinates where momentum and current gradient agree in sign.
 
     For C-AdamW this is exactly the unmasked fraction of the last step; for
@@ -102,7 +106,7 @@ def active_fraction(optimizer):
     return agree / total
 
 
-def steps_to_target(step_losses, targets, window=500):
+def steps_to_target(step_losses, targets, window: int = 500):
     """First step at which the `window`-step rolling mean of batch loss drops
     to or below each target. Returns None when a target is never reached."""
     arr = np.asarray(step_losses, dtype=np.float64)

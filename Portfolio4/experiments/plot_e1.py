@@ -1,3 +1,4 @@
+"""Headline E-task figure: loss curves, test accuracy, active fraction."""
 import csv
 import glob
 import json

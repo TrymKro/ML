@@ -15,6 +15,12 @@ python3.10 -m venv .venv
 
 On Colab, torch is preinstalled; `!pip install matplotlib` is enough.
 
+## Tech stack
+
+- Python 3.10 in a local venv, torch + torchvision (CPU here, T4 on Colab)
+- numpy for the rolling-mean metrics, matplotlib for all figures
+- the vendored official C-AdamW (see Layout below)
+
 ## Run
 
 ```bash
@@ -43,6 +49,22 @@ clones this repository for the vendored optimizer, trains the small
 ResNet with the same logging format, and is resume-safe across session
 restarts. Its outputs zip back into `outputs/c1_cifar10/`.
 
+The C-task calibration half on Fashion-MNIST uses the stable
+configuration (lr 3e-4), retraining the pair so checkpoints exist:
+
+```bash
+for opt in adamw c-adamw; do
+  .venv/bin/python experiments/train_fashion_mnist.py --optimizer $opt \
+    --seed 42 --lr 3e-4 --out-dir outputs/c2_uncertainty
+done
+.venv/bin/python experiments/calibration.py \
+  --adamw outputs/c2_uncertainty/adamw/seed42/checkpoint.pt \
+  --c-adamw outputs/c2_uncertainty/c-adamw/seed42/checkpoint.pt
+```
+
+which writes the ECE/NLL numbers to `calibration.json` and the
+reliability diagrams to `fig_c2_reliability_fmnist.png`.
+
 ## Layout
 
 - `coptim/` — official C-AdamW from kyleliang919/C-Optim
@@ -55,3 +77,13 @@ restarts. Its outputs zip back into `outputs/c1_cifar10/`.
 - `outputs/` — figures and per-run CSV/JSON logs.
 
 All experiments run with seed 42 (multi-seed runs come with the D tasks).
+
+## Known issues / future work
+
+- The CIFAR-10-C half of the C task and the tuned-recipe comparison (B
+  task) are not done yet; both need the Colab checkpoint pair for
+  Dataset 2, which regenerates in the next GPU session.
+- The robustness sweeps on CIFAR-10 run across Colab sessions and are
+  not finished; Google Drive keeps the completed runs between crashes.
+- Checkpoints (`.pt`) are written per run but not committed (gitignore);
+  fetch them from Drive when the calibration analysis needs them.
