@@ -10,18 +10,18 @@
     "warmup": false,
     "warmup_steps": 0,
     "label_noise": 0.0,
-    "out_dir": "/content/drive/MyDrive/c1_cifar10"
+    "out_dir": "outputs/c1_cifar10"
   },
-  "final_test_acc": 0.8958,
-  "best_test_acc": 0.8961,
-  "final_train_loss": 0.15444025786026663,
-  "mean_active_fraction": 0.6340684036764973,
+  "final_test_acc": 0.8923,
+  "best_test_acc": 0.9003,
+  "final_train_loss": 0.15909294818368408,
+  "mean_active_fraction": 0.6345835426417548,
   "steps_to_target": {
-    "1.0": 717,
-    "0.7": 1277,
-    "0.5": 2045,
-    "0.3": 4274
+    "1.0": 726,
+    "0.7": 1274,
+    "0.5": 2068,
+    "0.3": 4276
   },
-  "total_time_s": 1348.6,
+  "total_time_s": 1297.8,
   "device": "cuda Tesla T4"
 }
