@@ -1,0 +1,27 @@
+{
+  "config": {
+    "optimizer": "c-adamw",
+    "seed": 42,
+    "epochs": 20,
+    "batch_size": 64,
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "eps": 1e-08,
+    "warmup": false,
+    "warmup_steps": 0,
+    "label_noise": 0.0,
+    "out_dir": "outputs/c1_cifar10/sweep_batch"
+  },
+  "final_test_acc": 0.892,
+  "best_test_acc": 0.8999,
+  "final_train_loss": 0.15014459365083244,
+  "mean_active_fraction": 0.6242385227343095,
+  "steps_to_target": {
+    "1.0": 1252,
+    "0.7": 2385,
+    "0.5": 4153,
+    "0.3": 8107
+  },
+  "total_time_s": 1199.3,
+  "device": "cuda Tesla T4"
+}
