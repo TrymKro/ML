@@ -12,6 +12,7 @@ FASHION_MEAN, FASHION_STD = (0.2860,), (0.3530,)
 
 
 def set_seed(seed: int) -> None:
+    """Seed python, numpy and torch so a run can be reproduced exactly."""
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
@@ -20,6 +21,8 @@ def set_seed(seed: int) -> None:
 
 def load_fashion_mnist(batch_size: int, root: str = "data", num_workers: int = 2):
     """Train and test loaders with the book's normalization (train stats)."""
+    # ToTensor scales pixels to [0, 1]; Normalize then uses the train-set
+    # mean/std so train and test go through the same transform
     tfm = transforms.Compose(
         [
             transforms.ToTensor(),
@@ -29,6 +32,7 @@ def load_fashion_mnist(batch_size: int, root: str = "data", num_workers: int = 2
     train = datasets.FashionMNIST(root, train=True, download=True, transform=tfm)
     test = datasets.FashionMNIST(root, train=False, download=True, transform=tfm)
     train_loader = DataLoader(train, batch_size=batch_size, shuffle=True, num_workers=num_workers)
+    # the test batch size only affects eval speed, not the results
     test_loader = DataLoader(test, batch_size=512, shuffle=False, num_workers=num_workers)
     return train_loader, test_loader
 
@@ -54,6 +58,7 @@ class MLP(nn.Module):
 def build_optimizer(name: str, params, lr: float, weight_decay: float, eps: float = 1e-8) -> Optimizer:
     """AdamW or one of the cautious variants, by name used in the run configs."""
     if name == "adamw":
+        # the stock PyTorch AdamW is the baseline everywhere
         return torch.optim.AdamW(params, lr=lr, betas=(0.9, 0.999), eps=eps, weight_decay=weight_decay)
     if name == "c-adamw":
         from coptim import CAdamW
@@ -98,6 +103,8 @@ def active_fraction(optimizer) -> float:
     for group in optimizer.param_groups:
         for p in group["params"]:
             state = optimizer.state[p]
+            # exp_avg is the momentum buffer; params without a state yet or
+            # without a gradient cannot vote either way
             m = state.get("exp_avg")
             if m is None or p.grad is None:
                 continue
@@ -111,6 +118,8 @@ def steps_to_target(step_losses, targets, window: int = 500):
     to or below each target. Returns None when a target is never reached."""
     arr = np.asarray(step_losses, dtype=np.float64)
     if len(arr) >= window:
+        # "valid" mode skips the first window-1 partial means, so the first
+        # smoothed point is step window-1 (0-indexed)
         smooth = np.convolve(arr, np.ones(window) / window, mode="valid")
         smooth_steps = np.arange(window - 1, len(arr))
     else:

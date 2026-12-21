@@ -16,6 +16,7 @@ COLORS = {"adamw": "tab:blue", "c-adamw": "tab:orange"}
 
 
 def load_runs():
+    """Read every seed run per optimizer from OUT_DIR (steps, epochs, summary)."""
     runs = {}
     for opt in LABELS:
         for run_dir in sorted(glob.glob(os.path.join(OUT_DIR, opt, "seed*"))):
@@ -28,17 +29,21 @@ def load_runs():
 
 
 def rolling(x, window):
+    """Rolling mean over `window` steps; a shorter array passes through unchanged."""
     if len(x) < window:
         return x
     return np.convolve(x, np.ones(window) / window, mode="valid")
 
 
 def main():
+    """Draw the three-panel E-task figure and print the seed-42 summary table."""
     runs = load_runs()
     fig, axes = plt.subplots(1, 3, figsize=(13, 3.6))
 
     for opt, rlist in runs.items():
+        # the seed-42 run (first in sorted order) drives the step-based panels
         steps = rlist[0]["steps"]
+        # raw per-step losses faintly in the background, rolling mean on top
         axes[0].plot(steps["step"], steps["train_loss"], color=COLORS[opt], alpha=0.15, lw=0.5)
         smooth = rolling(steps["train_loss"], 500)
         axes[0].plot(steps["step"][: len(smooth)], smooth, color=COLORS[opt], label=LABELS[opt], lw=1.5)
@@ -55,6 +60,7 @@ def main():
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "fig_e1_fashion_mnist.png"), dpi=150)
 
+    # console summary of the seed-42 runs; '-' marks a target never reached
     print(f"{'':14s} {'final acc':>10s} {'best acc':>9s} {'time (s)':>9s}  steps to target loss")
     for opt, rlist in runs.items():
         s = rlist[0]["summary"]

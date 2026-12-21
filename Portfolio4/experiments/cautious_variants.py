@@ -24,6 +24,7 @@ class CautiousAdamWVariant(Optimizer):
 
     def __init__(self, params, lr=1e-3, betas=(0.9, 0.999), eps=1e-8,
                  weight_decay=0.0, rescale="mean"):
+        """Same argument checks as the vendored AdamW, plus the rescale rule."""
         if lr < 0.0:
             raise ValueError(f"Invalid learning rate: {lr}")
         if not 0.0 <= betas[0] < 1.0:
@@ -36,6 +37,8 @@ class CautiousAdamWVariant(Optimizer):
 
     @torch.no_grad()
     def step(self, closure=None):
+        """One AdamW update with the cautious mask applied on top."""
+        # optional closure, standard torch optimizer protocol
         loss = None
         if closure is not None:
             with torch.enable_grad():
@@ -44,11 +47,13 @@ class CautiousAdamWVariant(Optimizer):
         for group in self.param_groups:
             beta1, beta2 = group["betas"]
             for p in group["params"]:
+                # params without a gradient are left untouched
                 if p.grad is None:
                     continue
 
                 grad = p.grad
                 state = self.state[p]
+                # lazy state init, exactly like the vendored classic loop
                 if "step" not in state:
                     state["step"] = 0
                     state["exp_avg"] = torch.zeros_like(grad)
@@ -61,15 +66,19 @@ class CautiousAdamWVariant(Optimizer):
                 if group["weight_decay"] > 0.0:
                     p.add_(p, alpha=(-group["lr"] * group["weight_decay"]))
 
+                # first and second moment estimates, updated in place
                 exp_avg.mul_(beta1).add_(grad, alpha=1.0 - beta1)
                 exp_avg_sq.mul_(beta2).addcmul_(grad, grad, value=1.0 - beta2)
                 denom = exp_avg_sq.sqrt().add_(group["eps"])
 
+                # Adam bias correction folded into the step size
                 step_size = group["lr"]
                 bias_correction1 = 1.0 - beta1 ** state["step"]
                 bias_correction2 = 1.0 - beta2 ** state["step"]
                 step_size = step_size * math.sqrt(bias_correction2) / bias_correction1
 
+                # the cautious mask: keep only coordinates where momentum and
+                # current gradient agree in sign, then apply the rescale rule
                 mask = (exp_avg * grad > 0).to(grad.dtype)
                 if self.rescale == "mean":
                     mask.div_(mask.mean().clamp(min=1e-3))
@@ -77,6 +86,7 @@ class CautiousAdamWVariant(Optimizer):
                     mask.mul_(p.numel() / (mask.sum() + 1))
                 # "none": alpha = 1, no rescale
 
+                # the usual Adam direction, now masked and rescaled
                 norm_grad = (exp_avg * mask) / denom
                 p.add_(norm_grad, alpha=-step_size)
         return loss

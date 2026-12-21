@@ -31,6 +31,7 @@ COLORS = {
 
 
 def load_run(run_dir):
+    """Read one run's steps.csv and summary.json."""
     steps = np.genfromtxt(os.path.join(run_dir, "steps.csv"), delimiter=",", names=True)
     with open(os.path.join(run_dir, "summary.json")) as f:
         summary = json.load(f)
@@ -38,12 +39,14 @@ def load_run(run_dir):
 
 
 def rolling(x, window):
+    """Rolling mean over `window` steps; a shorter array passes through unchanged."""
     if len(x) < window:
         return x
     return np.convolve(x, np.ones(window) / window, mode="valid")
 
 
 def main():
+    """Draw the two-row diagnostics figure and print the summary table."""
     # batch-32 runs: e1 headline pair + the two diagnostic variants
     b32 = {}
     for opt in ["adamw", "c-adamw"]:
@@ -74,6 +77,7 @@ def main():
     axes[0, 1].set(xlabel="step", ylabel="active fraction", ylim=(0, 1),
                    title="Active fraction, batch 32")
 
+    # bottom row: colour encodes the batch size, solid vs dashed the optimizer
     sweep_colors = {32: "tab:blue", 128: "tab:green", 512: "tab:red"}
     for (opt, batch), steps in sweep.items():
         style = "-" if opt == "adamw" else "--"
@@ -98,6 +102,7 @@ def main():
     fig.savefig(out, dpi=150)
     print(f"saved {out}")
 
+    # console summary over every diagnostic run that exists on disk
     print(f"\n{'run':34s} {'final acc':>10s} {'best acc':>9s} {'active frac':>12s}")
     for opt in ["adamw", "c-adamw", "c-adamw-maskonly", "c-adamw-alg2"]:
         for src in [E1_DIR, E2_DIR]:

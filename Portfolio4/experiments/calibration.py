@@ -22,6 +22,7 @@ BINS = 15
 
 def test_logits(checkpoint: str, device):
     """Load a trained model and run it on the clean test set once."""
+    # the loader helper returns train and test; only the test half is needed
     _, test_loader = load_fashion_mnist(512)
     model = MLP().to(device)
     model.load_state_dict(torch.load(checkpoint, map_location=device))
@@ -42,10 +43,12 @@ def calibration_stats(logits, labels) -> dict:
     edges = np.linspace(0.0, 1.0, BINS + 1)
     bins, ece = [], 0.0
     for lo, hi in zip(edges[:-1], edges[1:]):
+        # each bin is (lo, hi] in confidence; empty bins contribute nothing
         in_bin = (conf > lo) & (conf <= hi)
         n = int(in_bin.sum())
         acc = float(correct[in_bin].float().mean()) if n else 0.0
         avg_conf = float(conf[in_bin].float().mean()) if n else 0.0
+        # ECE is the sample-weighted sum of per-bin |accuracy - confidence|
         ece += n / len(labels) * abs(acc - avg_conf)
         bins.append({"lo": round(float(lo), 3), "hi": round(float(hi), 3),
                      "n": n, "acc": acc, "conf": avg_conf})
@@ -59,6 +62,8 @@ def calibration_stats(logits, labels) -> dict:
 
 
 def main():
+    """Evaluate both checkpoints on the test set, then save stats and the
+    reliability diagrams."""
     ap = argparse.ArgumentParser(description="C task: ECE and reliability diagrams (Fashion-MNIST)")
     ap.add_argument("--adamw", required=True, help="checkpoint of the AdamW run")
     ap.add_argument("--c-adamw", required=True, help="checkpoint of the C-AdamW run")
@@ -74,16 +79,20 @@ def main():
         results[name] = calibration_stats(logits, labels)
         print(name, {k: round(v, 4) for k, v in results[name].items() if k != "bins"})
 
+    # one reliability diagram per optimizer
     fig, axes = plt.subplots(1, 2, figsize=(9, 3.8), sharey=True)
     for ax, (name, color) in zip(axes, [("adamw", "tab:blue"), ("c-adamw", "tab:orange")]):
         r = results[name]
         centers = [(b["lo"] + b["hi"]) / 2 for b in r["bins"]]
+        # gap > 0 means the bin is overconfident (confidence above accuracy)
         gap = [b["conf"] - b["acc"] if b["n"] else 0.0 for b in r["bins"]]
+        # bar height = bin accuracy, red stacked on top = the confidence gap
         ax.bar(centers, [b["acc"] for b in r["bins"]], width=[b["hi"] - b["lo"] for b in r["bins"]],
                edgecolor=color, color=color, alpha=0.35, label="accuracy")
         ax.bar(centers, gap, bottom=[b["acc"] for b in r["bins"]],
                width=[b["hi"] - b["lo"] for b in r["bins"]], edgecolor="tab:red",
                color="tab:red", alpha=0.45, label="gap")
+        # the dashed diagonal is perfect calibration
         ax.plot([0, 1], [0, 1], "k--", linewidth=1)
         ax.set(xlabel="confidence", title=f"{name} (ECE {r['ece']:.4f})")
         ax.legend(loc="upper left", fontsize=8)
@@ -94,6 +103,7 @@ def main():
     fig.savefig(fig_path, dpi=150)
     print("figure:", fig_path)
 
+    # the JSON keeps the full per-bin table for the report
     with open(os.path.join(args.out_dir, "calibration.json"), "w") as f:
         json.dump({"bins": BINS, "results": results}, f, indent=2)
 

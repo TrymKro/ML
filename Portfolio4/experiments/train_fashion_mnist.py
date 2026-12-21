@@ -1,3 +1,9 @@
+"""E task: train the book's Fashion-MNIST MLP with AdamW or a cautious variant.
+
+Writes per-step and per-epoch CSV logs plus a summary.json per run, in the
+same format the CIFAR-10 notebook uses, so figures and tables can be built
+from either pipeline the same way.
+"""
 import argparse
 import csv
 import json
@@ -9,6 +15,7 @@ import numpy as np
 import torch
 from torch import nn
 
+# make the repo root importable so coptim/ and the experiments helpers resolve
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from common import (
@@ -20,6 +27,7 @@ from common import (
     steps_to_target,
 )
 
+# target batch losses (500-step rolling mean) for the steps-to-target metric
 TARGET_LOSSES = [0.40, 0.35, 0.30, 0.25, 0.20]
 
 
@@ -36,6 +44,7 @@ def evaluate(model, loader, device) -> float:
 
 
 def main():
+    """Train one run from the CLI config and log it to --out-dir."""
     ap = argparse.ArgumentParser(description="E task: AdamW vs C-AdamW on Fashion-MNIST (MLP, chapter 10)")
     ap.add_argument("--optimizer", required=True,
                     choices=["adamw", "c-adamw", "c-adamw-maskonly", "c-adamw-alg2"])
@@ -49,13 +58,18 @@ def main():
     ap.add_argument("--out-dir", default=os.path.join("outputs", "e1_fashion_mnist"))
     args = ap.parse_args()
 
+    # seed everything BEFORE data/model/optimizer exist, so the data order,
+    # init and first steps are all reproducible
     set_seed(args.seed)
     device = torch.device(args.device)
     train_loader, test_loader = load_fashion_mnist(args.batch_size)
     model = MLP().to(device)
+    # identical hyperparameters for both optimizers: the cautious mask is
+    # the only intended difference
     opt = build_optimizer(args.optimizer, model.parameters(), args.lr, args.weight_decay, args.eps)
     loss_fn = nn.CrossEntropyLoss()
 
+    # runs land in out_dir/<optimizer>/seed<N> so nothing overwrites anything
     run_dir = os.path.join(args.out_dir, args.optimizer, f"seed{args.seed}")
     os.makedirs(run_dir, exist_ok=True)
 
@@ -65,13 +79,15 @@ def main():
     with open(os.path.join(run_dir, "steps.csv"), "w", newline="") as fs, open(
         os.path.join(run_dir, "epochs.csv"), "w", newline=""
     ) as fe:
+        # one row per optimizer step and one per epoch; the plots and the
+        # summary read these back afterwards
         ws = csv.writer(fs)
         ws.writerow(["step", "epoch", "train_loss", "active_fraction"])
         we = csv.writer(fe)
         we.writerow(["epoch", "train_loss", "test_acc", "active_fraction", "lr", "epoch_time_s"])
         for epoch in range(args.epochs):
             model.train()
-            losses, fracs = [], []
+            losses, fracs = [], []  # per-epoch means for the epoch log
             t_epoch = time.perf_counter()
             for x, y in train_loader:
                 x, y = x.to(device), y.to(device)
@@ -81,7 +97,10 @@ def main():
                 opt.step()
                 step += 1
                 losses.append(loss.item())
+                # the full history feeds the steps-to-target metric later
                 all_losses.append(loss.item())
+                # logged after opt.step(), so the momentum buffer has already
+                # absorbed this batch's gradient
                 fracs.append(active_fraction(opt))
                 ws.writerow([step, epoch, f"{losses[-1]:.6f}", f"{fracs[-1]:.4f}"])
             test_acc = evaluate(model, test_loader, device)
@@ -102,6 +121,7 @@ def main():
                 flush=True,
             )
 
+    # reread the epoch log so the summary matches what was written to disk
     epochs_rows = np.atleast_1d(
         np.genfromtxt(os.path.join(run_dir, "epochs.csv"), delimiter=",", names=True)
     )
