@@ -103,6 +103,7 @@ def main():
     print(f"saved {out}")
 
     # console summary over every diagnostic run that exists on disk
+    # AI-generated - GLM 5.3 - start
     print(f"\n{'run':34s} {'final acc':>10s} {'best acc':>9s} {'active frac':>12s}")
     for opt in ["adamw", "c-adamw", "c-adamw-maskonly", "c-adamw-alg2"]:
         for src in [E1_DIR, E2_DIR]:
@@ -119,6 +120,7 @@ def main():
             print(f"{LABELS[opt] + f' (b{batch})':34s} "
                   f"{s['final_test_acc']:10.4f} {s['best_test_acc']:9.4f} "
                   f"{s['mean_active_fraction']:12.3f}")
+    # AI-generated - GLM 5.3 - end
 
 
 if __name__ == "__main__":

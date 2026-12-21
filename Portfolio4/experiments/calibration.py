@@ -64,11 +64,13 @@ def calibration_stats(logits, labels) -> dict:
 def main():
     """Evaluate both checkpoints on the test set, then save stats and the
     reliability diagrams."""
+    # AI-generated - Google gemini - start (same as in /Portfolio4/experiments/calibration_cifar.py)
     ap = argparse.ArgumentParser(description="C task: ECE and reliability diagrams (Fashion-MNIST)")
     ap.add_argument("--adamw", required=True, help="checkpoint of the AdamW run")
     ap.add_argument("--c-adamw", required=True, help="checkpoint of the C-AdamW run")
     ap.add_argument("--out-dir", default=os.path.join("outputs", "c2_uncertainty"))
     args = ap.parse_args()
+    # AI-generated - Google gemini - end
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     os.makedirs(args.out_dir, exist_ok=True)

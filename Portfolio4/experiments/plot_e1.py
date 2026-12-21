@@ -61,6 +61,7 @@ def main():
     fig.savefig(os.path.join(OUT_DIR, "fig_e1_fashion_mnist.png"), dpi=150)
 
     # console summary of the seed-42 runs; '-' marks a target never reached
+    # AI-generated - GitHub Copilot - start
     print(f"{'':14s} {'final acc':>10s} {'best acc':>9s} {'time (s)':>9s}  steps to target loss")
     for opt, rlist in runs.items():
         s = rlist[0]["summary"]
@@ -68,6 +69,7 @@ def main():
         shown = ", ".join(f"{k}: {v if v is not None else '-'}" for k, v in tgt.items())
         print(f"{LABELS[opt]:14s} {s['final_test_acc']:10.4f} {s['best_test_acc']:9.4f} "
               f"{s['total_time_s']:9.1f}  {shown}")
+    # AI-generated - GitHub Copilot - end
 
 
 if __name__ == "__main__":

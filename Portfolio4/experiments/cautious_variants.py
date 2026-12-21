@@ -35,7 +35,7 @@ class CautiousAdamWVariant(Optimizer):
         super().__init__(params, defaults)
         self.rescale = rescale
 
-    @torch.no_grad()
+    @torch.no_grad()    # AI-supported - google gemini
     def step(self, closure=None):
         """One AdamW update with the cautious mask applied on top."""
         # optional closure, standard torch optimizer protocol

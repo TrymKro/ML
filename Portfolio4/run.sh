@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# AI-generated - GLM 5.3
 # One-command run for the E task: both optimizers on Fashion-MNIST, seed 42.
 set -e
 PY=.venv/bin/python

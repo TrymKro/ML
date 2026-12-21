@@ -45,6 +45,7 @@ def evaluate(model, loader, device) -> float:
 
 def main():
     """Train one run from the CLI config and log it to --out-dir."""
+    # AI-generated - Google gemini - start (stame as Portfolio4/experiments/calibration_cifar.py)
     ap = argparse.ArgumentParser(description="E task: AdamW vs C-AdamW on Fashion-MNIST (MLP, chapter 10)")
     ap.add_argument("--optimizer", required=True,
                     choices=["adamw", "c-adamw", "c-adamw-maskonly", "c-adamw-alg2"])
@@ -57,6 +58,7 @@ def main():
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--out-dir", default=os.path.join("outputs", "e1_fashion_mnist"))
     args = ap.parse_args()
+    # AI-generated - Google gemini - end
 
     # seed everything BEFORE data/model/optimizer exist, so the data order,
     # init and first steps are all reproducible
@@ -76,6 +78,7 @@ def main():
     step = 0
     all_losses = []
     t_start = time.perf_counter()
+    # Method advised by AI - Google gemini
     with open(os.path.join(run_dir, "steps.csv"), "w", newline="") as fs, open(
         os.path.join(run_dir, "epochs.csv"), "w", newline=""
     ) as fe:

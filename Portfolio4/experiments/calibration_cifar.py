@@ -109,6 +109,7 @@ def load_c_corruption(corruption_dir, severity):
 def reliability_axis(ax, r, title):
     """Draw one reliability diagram: accuracy bars, confidence gap in red,
     and the perfect-calibration diagonal."""
+    # AI-supported - GitHub Copilot
     edges = [b["lo"] for b in r["bins"]] + [r["bins"][-1]["hi"]]
     centers = [(b["lo"] + b["hi"]) / 2 for b in r["bins"]]
     # gap > 0 means the bin is overconfident (confidence above accuracy)
@@ -124,6 +125,7 @@ def reliability_axis(ax, r, title):
 def main():
     """Evaluate both checkpoints on the clean test set and CIFAR-10-C, then
     save the numbers and the reliability diagrams."""
+    # AI-generated - Google gemini - start
     ap = argparse.ArgumentParser(description="C task: CIFAR-10 calibration, clean + CIFAR-10-C")
     ap.add_argument("--adamw", required=True)
     ap.add_argument("--c-adamw", required=True)
@@ -131,6 +133,7 @@ def main():
                     help="folder with the CIFAR-10-C .npy files (skipped if missing)")
     ap.add_argument("--out-dir", default=os.path.join("outputs", "c3_uncertainty_cifar"))
     args = ap.parse_args()
+    # AI-generated - Google gemini - end
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     os.makedirs(args.out_dir, exist_ok=True)

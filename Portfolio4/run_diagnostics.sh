@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# AI-generated - GLM 5.3
 # Week-2 gap diagnostics for the E task: rescale rules and batch sizes.
 set -e
 PY=.venv/bin/python
