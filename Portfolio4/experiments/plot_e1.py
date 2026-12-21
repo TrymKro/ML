@@ -43,8 +43,8 @@ def main():
     for opt, rlist in runs.items():
         # the seed-42 run (first in sorted order) drives the step-based panels
         steps = rlist[0]["steps"]
-        # raw per-step losses faintly in the background, rolling mean on top
-        axes[0].plot(steps["step"], steps["train_loss"], color=COLORS[opt], alpha=0.15, lw=0.5)
+        # rolling mean only; the raw per-step spikes of the collapsed run
+        # would otherwise stretch the axis to ~600 and hide the curves
         smooth = rolling(steps["train_loss"], 500)
         axes[0].plot(steps["step"][: len(smooth)], smooth, color=COLORS[opt], label=LABELS[opt], lw=1.5)
         for r in rlist:
@@ -53,6 +53,7 @@ def main():
                     rolling(steps["active_fraction"], 500), color=COLORS[opt], label=LABELS[opt], lw=1.5)
 
     axes[0].set(xlabel="step", ylabel="training loss", title="Training loss (500-step rolling mean)")
+    axes[0].set_ylim(0, 2)  # clipped; the collapsed run's rolling loss continues to 5.7
     axes[0].legend()
     axes[1].set(xlabel="epoch", ylabel="test accuracy", title="Test accuracy per epoch")
     axes[2].set(xlabel="step", ylabel="active fraction", title="Coordinates where momentum agrees with gradient")
